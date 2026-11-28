@@ -51,7 +51,7 @@ def native(ident):
     builder.MAP = c['target']
     builder.SOURCE_BSP = source_bsp(ident)
     builder.PAK_NAME = ident.replace('-', '_') + '_world'
-    builder.build()
+    builder.build(non_shadow_materials=c.get('non_shadow_materials', ()))
     configure_native_environment(ident)
 
 

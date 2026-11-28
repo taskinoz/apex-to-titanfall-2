@@ -48,6 +48,8 @@ CONFIG = {
         # eight maps installed a map load held every map's world (user crash, 14 November 2026). World packs must load
         # as postloads of the aliased base pack (keyed to the map's patch pack or a map regex they draw pink).
         base_pak='mp_coliseum_column.rpak',
+        non_shadow_materials=('freedm_cubemap_skulltown', 'ascent_test_colors_01',
+                              'toolsexposurevolume', 'toolsfogvolume', 'waterpool_04'),
         triangle_budget=990000, simplify=dict(min_triangles=200, error=.01), prop_collision_triangles=1000,
         bounds=[[-11600, -8600, -2500], [7900, 7800, 9400]],
         # The overhead rail ring and its frame (girders, wall gaskets, panels, hanging lights) seen in the loading art.

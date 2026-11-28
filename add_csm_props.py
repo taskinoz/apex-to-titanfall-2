@@ -11,8 +11,8 @@ environment's normal; 6,809 of Homestead's 6,833 referenced prop origins lie ins
 and 5 with the sun negated. 0x64 holds object ids, the OBJ_REFERENCES namespace: static props start at the first sky
 mesh rounded up to 64. A shadow environment (0x05) owns nodes and references [first, last).
 
-Casters: every placement with a world radius of at least MIN_RADIUS, except grass, flowers and other ground cover
-(retail grass has the no-shadow flag). Each prop's box is its drawn LOD's light-space bounds.
+Casters: placements with a world radius of at least MIN_RADIUS, excluding ground cover and the decorative sky room.
+Each prop's box is its drawn LOD's light-space bounds.
 
   python add_csm_props.py thunderdome <package>
 """
@@ -33,6 +33,7 @@ from compact_preview_bsp import compact
 MIN_RADIUS = 48.
 LEAF = 16
 NO_SHADOW = re.compile(r'grass|flower|clump|fern|weed|moss|ivy|ground_?cover|debris_small|pebble')
+SKY_PROP = 'fake_sky_room_empty'
 NODE = '<3f2BH3f2H'
 ENV = '<6i3f'
 REPORT = 'csm-props.json'
@@ -71,11 +72,13 @@ def add(ident, package):
     if l[0x64] or any(e[3]-e[0] != 1 for e in envs) or len(l[0x63]) != 32*len(envs):
         raise ValueError('Expected the empty per-environment CSM roots the world builds write')
     R = light_basis(envs[0][6:]); info = struct.unpack('<4I3f', l[0x7b][:28]); base = (info[2]+63) & ~63
-    boxes, ids, skipped = [], [], dict(small=0, ground_cover=0, unknown=0)
+    boxes, ids, skipped = [], [], dict(small=0, ground_cover=0, sky=0, unknown=0)
     for k, p in enumerate(placements(ident, bsp)):
         src = p['source']; stem = Path(src['model']).stem.lower() if src else None
         if not src or stem not in asset_index(ident):
             skipped['unknown'] += 1; continue
+        if stem == SKY_PROP:
+            skipped['sky'] += 1; continue
         if NO_SHADOW.search(stem):
             skipped['ground_cover'] += 1; continue
         t, _ = model_triangles(ident, stem)
