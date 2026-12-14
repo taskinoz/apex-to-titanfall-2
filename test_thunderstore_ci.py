@@ -41,14 +41,14 @@ class PackagingTests(unittest.TestCase):
         with zipfile.ZipFile(receipt['path']) as z:
             self.assertEqual(z.read('mods/taskinoz.ArenaOverflow/mod/maps/mp_overflow.bsp'), b'exact geometry bytes')
             manifest = json.loads(z.read('manifest.json'))
-            self.assertEqual(manifest['dependencies'], ['taskinoz-ApexMaps_UI-0.2.1'])
+            self.assertEqual(manifest['dependencies'], ['taskinoz-ApexMaps_UI-0.3.0'])
             self.assertTrue({'icon.png', 'README.md', 'manifest.json'} <= set(z.namelist()))
             self.assertFalse(any('harness' in n for n in z.namelist()))
         # Fixed archive timestamps make repeats identical on the same toolchain.
         repeated = ci.build(self.package, p, self.root/'other')
         self.assertEqual(receipt['sha256'], repeated['sha256'])
         config = tomllib.loads(Path(receipt['config']).read_text())
-        self.assertEqual(config['package']['dependencies'], {'taskinoz-ApexMaps_UI': '0.2.1'})
+        self.assertEqual(config['package']['dependencies'], {'taskinoz-ApexMaps_UI': '0.3.0'})
         self.assertEqual(config['publish']['communities'], ['northstar'])
 
     def test_rejects_tampered_source(self):
@@ -169,4 +169,5 @@ class PackagingTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
 
