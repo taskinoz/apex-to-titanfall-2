@@ -1,0 +1,8 @@
+{
+  "Aliases": {
+    "mp_skulltown_loadscreen.rpak": "skulltown_presentation.rpak"
+  },
+  "Postload": {
+    "skulltown_presentation.rpak": "common.rpak"
+  }
+}

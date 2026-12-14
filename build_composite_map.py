@@ -118,12 +118,13 @@ def physics(report):
     (OUT/'physics.json').write_text(json.dumps(dict(world_triangles=world_count,removed_obsolete_clip_triangles=dict(removed_clips),brushes=len(brush_bounds),triangle_headers=len(groups),triangles=len(encoded[0x42])//4,owners=owners,missing=[p for p in owners if not p['brushes'] and not p['headers']]),indent=2))
     return changes
 
-def build():
+def build(*, non_shadow_materials=()):
     started=time.monotonic();report=json.loads((OUT/'scene.json').read_text());data=np.load(OUT/'scene.npz');tris=data['triangles'];mi=data['material'];names=list(data['names'])
     material_map=json.loads((OUT/'materials/mapping.json').read_text())['materials'];changes=physics(report)
     old=read_lumps(TEMPLATE,(0x23,0x7b,0x63));texture=bytearray();strings=bytearray();table=bytearray();binding={}
     transparent={name for name in names if material_map[name].get('transparent')}
     foliage={name for name in names if material_map[name].get('native_foliage_cutout')}
+    noncasters = {'sky', *non_shadow_materials} | transparent | foliage
     for name in names:
         native=material_map[name]['name'];binding[name]=len(texture)//36
         table.extend(struct.pack('<I',len(strings)));strings.extend(native.replace('/','\\').encode()+b'\0')
@@ -158,13 +159,14 @@ def build():
                     if len(ix)&1:indices.extend(struct.pack('<3H',*[int(ix[-1,-1])]*3))
                     bounds.extend(struct.pack('<8f',*c,float(np.linalg.norm(e))+.02,*e,0))
             # Independent exact shadow meshes use local uint16 indices.
-            if name!='sky' and name not in transparent and name not in foliage:
+            if name not in noncasters:
                 shadowm.extend(struct.pack('<2I2h',len(shadowp)//12,n,1,-1));shadowp.extend(points.astype('<f4').tobytes());shadowi.extend(local.tobytes())
         if ti%25==0:print('Draw material',ti+1,'/',len(names),flush=True)
     if tri_index!=len(tris):raise ValueError('Scene triangle coverage changed')
     jobs['p'].tofile(OUT/'bake-triangles.bin');jobs.tofile(OUT/'bake-jobs.bin')
     # Jobs are grouped by material, so retain the same order for exclusions.
-    np.concatenate([np.full(int((mi==i).sum()),name!='sky' and name not in transparent and name not in foliage,np.uint8) for i,name in enumerate(names)]).tofile(OUT/'bake-casters.bin')
+    np.concatenate([np.full(int((mi==i).sum()), name not in noncasters, np.uint8)
+                    for i,name in enumerate(names)]).tofile(OUT/'bake-casters.bin')
     (OUT/'bake.json').write_text(json.dumps(dict(width=resolution,height=resolution,pages=pages,triangles=len(tris)),indent=2))
     validate_index_padding(meshes,indices,sorts)
     count=len(meshes)//28;refs=np.arange(count,dtype='<u2').tobytes();nodes,refs,objects=build_camera_visibility(bounds,refs)

@@ -1,0 +1,130 @@
+{
+  "source_map": "mp_rr_freedm_skulltown",
+  "map": "mp_skulltown",
+  "version": "0.1.5",
+  "candidate": true,
+  "bsp_sha256": "d5907183140d6ced528997d5fe23c27ca410f6fa1314eca98b31db5ab2e941ca",
+  "bsp_bytes": 753941560,
+  "render_triangles": 990000,
+  "world_meshes": 3181,
+  "native_static_props": 16034,
+  "character_probes": 3025,
+  "visibility_cells": 1,
+  "portals": 0,
+  "alpha_shadow_vertices": 0,
+  "lighting": "Sky visibility and two diffuse bounces added over the 0.1.4 floor",
+  "limitations": [
+    "Skyline is a static cube projection; the Apex shader is view dependent",
+    "Bounce ignores cutout transparency and uses average albedos",
+    "Dark contact blotches remain on some rocks",
+    "A thin unlit rail is visible in the two north corners",
+    "No spatial mip streaming",
+    "Source gameplay and AI navigation incomplete"
+  ],
+  "validation": {
+    "date": "2026-11-29",
+    "scope": "Single-client PS load and fixed-camera captures of water, skyline ring, streets and spawn",
+    "mrvn_commit": "2aa944d",
+    "record_issues": 0,
+    "record_warnings": 0,
+    "script_errors": 0,
+    "native_crashes": 0,
+    "historical_spawn_validation": "docs/candidates/arenaskulltown/port-0.1.2/validation.json",
+    "report": "docs/candidates/skulltown-flowstate-review-2026-11-29.md"
+  },
+  "level_pack_sha256": "af9cdc14a223de6fa21203ce80eea6af21f3a5f3e9c765b7d013382cad790e34",
+  "level_pack_bytes": 810838724,
+  "repairs": {
+    "pool": {
+      "old": 1106,
+      "new": 3174
+    },
+    "world": {
+      "freedm_cubemap_skulltown": 2276,
+      "ascent_test_colors_01": 5182,
+      "0xcc8b317c2431d": 3032,
+      "0x420811c163146": 3360,
+      "seam_triangles": 54
+    },
+    "skyline": {
+      "placements": 53,
+      "triangles": 3902
+    },
+    "lighting": {
+      "receiver_charts": 990000,
+      "texels_brightened": 15824640,
+      "probes": 3025,
+      "sky": [
+        0.44,
+        0.53,
+        0.66
+      ],
+      "sun": [
+        2.75,
+        2.34,
+        1.9
+      ],
+      "fill": [
+        0.13,
+        0.13,
+        0.13
+      ],
+      "texel_light_percentiles": [
+        [
+          0.133,
+          0.132,
+          0.132
+        ],
+        [
+          0.145,
+          0.143,
+          0.142
+        ],
+        [
+          0.166,
+          0.165,
+          0.165
+        ],
+        [
+          0.216,
+          0.215,
+          0.22
+        ],
+        [
+          0.442,
+          0.462,
+          0.514
+        ]
+      ],
+      "probe_light_percentiles": [
+        [
+          0.172,
+          0.168,
+          0.164
+        ],
+        [
+          0.212,
+          0.214,
+          0.222
+        ],
+        [
+          0.32,
+          0.338,
+          0.369
+        ],
+        [
+          0.403,
+          0.418,
+          0.462
+        ],
+        [
+          0.507,
+          0.492,
+          0.513
+        ]
+      ],
+      "method": "Sky visibility and two diffuse bounces, 40 cosine rays per texel, 320 rays per probe",
+      "limitations": "Average material albedos, opaque cutouts, props bounce a constant; the existing flat floor is retained underneath"
+    }
+  }
+}

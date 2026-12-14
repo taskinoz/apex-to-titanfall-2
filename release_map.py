@@ -20,7 +20,7 @@ from repair_thunderdome import digest, write
 import local_paths
 
 ROOT = Path(__file__).resolve().parent
-RECEIPTS = ('shadow-weld.json', 'visibility-cells-disabled.json', 'sun-rebake.json', 'sun-probes.json', 'csm-props.json', 'cubemaps.json',
+RECEIPTS = ('level-pack.json', 'shadow-weld.json', 'visibility-cells-disabled.json', 'sun-rebake.json', 'sun-probes.json', 'csm-props.json', 'cubemaps.json',
             'native-prop-collision.json', 'collision-weld.json', 'visibility-cells.json', 'small-prop-fades.json',
             'pipeline.json')
 PRIVATE = ('source', 'shots', 'path')  # local paths inside receipts
@@ -69,7 +69,8 @@ def acceptance(mod, version):
     command = [sys.executable, str(ROOT/'test-harness/harness.py'), 'start', '--profile', 'R2Anniversary14',
                '--runtime', str(ROOT/'tools/northstar-v1.31.14/runtime/R2Northstar'),
                '--launcher', str(local_paths.path('TITANFALL2_GAME')/'NorthstarAnniversaryLauncher.exe'), '--package', str(candidate),
-               '--map', level, '--mode', 'ps', '--timeout', '240', '--extra-package', str(ROOT/'northstar/ApexMaps.UI')]
+               '--map', level, '--mode', 'ps', '--timeout', '600',  # Origin sign-in can take minutes
+                '--extra-package', str(ROOT/'northstar/ApexMaps.UI')]
     with (out/'launch.log').open('w') as log:
         if subprocess.run(command, stdout=log, stderr=subprocess.STDOUT).returncode:
             raise RuntimeError('Native launch failed; see '+str(out/'launch.log'))

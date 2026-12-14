@@ -13,7 +13,7 @@ new ones, and only the 4x4 lightmap tiles whose sun, sky or local-light visibili
   and re-encoded from the current RGBM, and the bent normal is replaced;
 * character probes (0x65): replaced, once the old probe bake is shown to reproduce the current lump exactly;
   the props' 0x66 probe indices are then re-picked (build_native_props.nearest_probes).
-Grass and other foliage do not cast (retail grass has the no-shadow flag).
+Foliage and decorative sky rooms are excluded from the caster set.
 
   python rebake_native_prop_shadows.py thunderdome <package built by build_native_props.py>
 """
@@ -34,20 +34,24 @@ from apply_baked_lighting import encode_rgbm
 from recover_composite_details import JOB
 from build_native_props import selection, asset_index, nearest_probes, SKIP
 import build_native_props
+from add_csm_props import SKY_PROP
 
 ROOT = Path(__file__).resolve().parent
 SHADOW_TRIANGLES = 1500   # first LOD at or under this many triangles casts (else the last LOD)
 REPORT = 'native-prop-shadows.json'
 
 
-def caster_triangles(ident):
-    """World-space triangles of every non-foliage native prop, at a shadow LOD."""
+def caster_triangles(ident, only_model=None):
+    """World-space caster triangles at a shadow LOD, or the faces of one requested model."""
     out, cache = [], {}
+    assets = asset_index(ident)
     for p in selection(ident, False):
         model = Path(p['model']).stem.lower()
-        if model not in asset_index(ident):
+        if model not in assets or (only_model is None and model == SKY_PROP):
             continue
-        path = asset_index(ident)[model]
+        if only_model is not None and model != only_model:
+            continue
+        path = assets[model]
         if model not in cache:
             for lod in range(levels(path)):
                 sections, slots, skins = load(path, lod, with_colors=True)
@@ -60,7 +64,7 @@ def caster_triangles(ident):
         if len(cache[model]):
             m = np.asarray(rotation(p['angles']), 'f8')
             out.append((cache[model].astype('f8') @ m.T * p['scale'] + p['origin']).astype('<f4'))
-    return np.concatenate(out)
+    return np.concatenate(out) if out else np.empty((0, 3, 3), '<f4')
 
 
 def fill(values, valid):
@@ -83,32 +87,49 @@ def probe_lump(values):
                                 *row[16:20].astype(int), *row[20:24].astype(int), 0) for row in values)
 
 
-def rebake(ident, package):
+def rebake(ident, package, *, previous=None, work=None, caster_mask=None):
     out = folder(ident); package = Path(package); bsp = next((package/'mod/maps').glob('*.bsp'))
     if (package/REPORT).exists():
         raise ValueError('Already re-baked: '+str(package/REPORT))
-    work = out/'native-prop-bake'; work.mkdir(exist_ok=True)
+    previous = out if previous is None else Path(previous)
+    work = out/'native-prop-bake' if work is None else Path(work)
+    if work.resolve() == previous.resolve():
+        raise ValueError('Bake output must be separate from the comparison bake')
+    work.mkdir(exist_ok=True)
     cfg = json.loads((out/'bake.json').read_text()); w, h, pages = cfg['width'], cfg['height'], cfg['pages']
     direction = -np.asarray(json.loads((out/'environment.json').read_text())['native_sun_normal'])
     # Bake inputs: the world's triangles and jobs, then the props as caster-only triangles.
-    props = caster_triangles(ident); print('Prop caster triangles', len(props), flush=True)
-    tri = np.fromfile(out/'bake-triangles.bin', '<f4').reshape(-1, 3, 3); jobs = np.fromfile(out/'bake-jobs.bin', JOB)
-    cast = np.fromfile(out/'bake-casters.bin', 'u1')
-    extra = np.zeros(len(props), JOB); extra['p'] = props
-    np.concatenate((tri, props)).tofile(work/'bake-triangles.bin'); np.concatenate((jobs, extra)).tofile(work/'bake-jobs.bin')
-    np.concatenate((cast, np.ones(len(props), 'u1'))).tofile(work/'bake-casters.bin')
-    run_logged(WORK/'tools/bake_arena_environment.exe', [work/'bake-triangles.bin', work/'bake-jobs.bin', work/'sun.bin', w, h, pages,
-               work/'bake-casters.bin', *direction], work/'sun-bake.log')
-    run_logged(ROOT/'tools/bake_interior_lighting.exe', [work/'bake-triangles.bin', work/'bake-jobs.bin', out/'fixtures.bin',
-               work/'local.bin', w, h, pages, work/'bake-casters.bin'], work/'local-bake.log')
-    np.concatenate((tri[cast.astype(bool)], props)).tofile(work/'probe-casters.bin')
+    if caster_mask is None:
+        props = caster_triangles(ident)
+        tri = np.fromfile(out/'bake-triangles.bin', '<f4').reshape(-1, 3, 3)
+        jobs = np.fromfile(out/'bake-jobs.bin', JOB)
+        cast = np.fromfile(out/'bake-casters.bin', 'u1')
+        extra = np.zeros(len(props), JOB); extra['p'] = props
+        triangles = np.concatenate((tri, props))
+        triangles.tofile(work/'bake-triangles.bin')
+        np.concatenate((jobs, extra)).tofile(work/'bake-jobs.bin')
+        triangles_path, jobs_path = work/'bake-triangles.bin', work/'bake-jobs.bin'
+        caster_mask = np.concatenate((cast, np.ones(len(props), 'u1')))
+    else:
+        triangles_path, jobs_path = previous/'bake-triangles.bin', previous/'bake-jobs.bin'
+        triangles = np.memmap(triangles_path, '<f4', 'r').reshape(-1, 3, 3)
+    if len(caster_mask) != len(triangles):
+        raise ValueError('Caster mask and bake triangle counts differ')
+    cast_path = work/'bake-casters.bin'
+    caster_mask.astype('u1').tofile(cast_path)
+    run_logged(WORK/'tools/bake_arena_environment.exe', [triangles_path, jobs_path, work/'sun.bin', w, h, pages,
+               cast_path, *direction], work/'sun-bake.log')
+    run_logged(ROOT/'tools/bake_interior_lighting.exe', [triangles_path, jobs_path, out/'fixtures.bin',
+               work/'local.bin', w, h, pages, cast_path], work/'local-bake.log')
+    triangles[caster_mask.astype(bool)].tofile(work/'probe-casters.bin')
+    del triangles
     run_logged(WORK/'tools/bake_arena_character_probes.exe', [work/'probe-casters.bin', out/'probe-positions.bin', out/'fixtures.bin',
                work/'probes.bin', *direction], work/'probe-bake.log')
 
     shape = (pages, h, w)
-    sun0 = np.memmap(out/'sun.bin', '<f4', 'r', shape=shape+(5,)); sun1 = np.memmap(work/'sun.bin', '<f4', 'r', shape=shape+(5,))
+    sun0 = np.memmap(previous/'sun.bin', '<f4', 'r', shape=shape+(5,)); sun1 = np.memmap(work/'sun.bin', '<f4', 'r', shape=shape+(5,))
     valid = np.memmap(out/'sun.bin.mask', 'u1', 'r', shape=shape)
-    loc0 = np.memmap(out/'local.bin', LOCAL, 'r', shape=shape); loc1 = np.memmap(work/'local.bin', LOCAL, 'r', shape=shape)
+    loc0 = np.memmap(previous/'local.bin', LOCAL, 'r', shape=shape); loc1 = np.memmap(work/'local.bin', LOCAL, 'r', shape=shape)
     l = read_lumps(bsp, (0x62, 0x65, 0x69))
     sky = np.frombuffer(l[0x62], 'u1').reshape(pages, 2, h, w, 4).copy(); rtl = bytearray(l[0x69])
     stride = w*h*8+(w//2)*(h//2)*4
@@ -143,7 +164,7 @@ def rebake(ident, package):
             stats['tiles'] += 1; stats['texels'] += 16; stats['darker'] += int((d < -.5/255).sum()); stats['lighter'] += int((d > .5/255).sum())
         del ids
     positions = np.fromfile(out/'probe-positions.bin', '<f4').reshape(-1, 3)
-    old = probe_lump(np.fromfile(out/'probes.bin', '<f4').reshape(len(positions), 24))
+    old = probe_lump(np.fromfile(previous/'probes.bin', '<f4').reshape(len(positions), 24))
     if old != l[0x65]:
         raise ValueError('The work folder probe bake does not reproduce the installed 0x65; probes left unchanged')
     probes = probe_lump(np.fromfile(work/'probes.bin', '<f4').reshape(len(positions), 24))
@@ -156,7 +177,7 @@ def rebake(ident, package):
     if len(lump) != 4*len(recs):
         raise ValueError('0x66 does not match the placements')
     temp = bsp.with_suffix('.probes.bsp'); compact(bsp, temp, {0x66: struct.pack(f'<{len(picks)}I', *picks)}); os.replace(temp, bsp)
-    report = dict(caster_triangles=len(props), shadow_lod_triangles=SHADOW_TRIANGLES, **stats,
+    report = dict(caster_triangles=int(caster_mask[cfg['triangles']:].sum()), shadow_lod_triangles=SHADOW_TRIANGLES, **stats,
                   probes=len(positions), placements=len(recs), sun=direction.tolist())
     (package/REPORT).write_text(json.dumps(report, indent=2)); print(json.dumps(report, indent=2))
 
