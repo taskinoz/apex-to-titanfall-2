@@ -1,5 +1,6 @@
 """Stage Skulltown 0.1.4 from the tested 0.1.3 package and its RePak project."""
 import argparse
+import hashlib
 import json
 import shutil
 import struct
@@ -202,6 +203,17 @@ def polish(source, target, project):
     (target/'mod.json').write_text(json.dumps(metadata, indent=2)+'\n')
     (target/'README.md').write_text('# Skulltown 0.1.4 preview\n\nRequires ApexMaps.UI 0.3.0. '
                                   'Replace the old ArenaSkulltown folder in your Northstar profile.\n')
+    status_path = target/'build-status.json'
+    if status_path.exists():
+        status = json.loads(status_path.read_text())
+        digest = hashlib.sha256(bsp.read_bytes()).hexdigest()
+        status.update(version='0.1.4', client_verified=False, release_ready=False,
+                      bsp_sha256=digest,
+                      lighting='Ambient-floor adjustment; no bounced GI', polish=result)
+        # Earlier-version native checks do not certify a freshly generated BSP.
+        status.pop('native_validation', None)
+        status.pop('build', None)
+        status_path.write_text(json.dumps(status, indent=2)+'\n')
     (target/'polish.json').write_text(json.dumps(result, indent=2)+'\n')
 
 

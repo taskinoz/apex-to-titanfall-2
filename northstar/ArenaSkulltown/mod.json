@@ -1,6 +1,6 @@
 {
   "Name": "ArenaSkulltown",
-  "Version": "0.1.2",
+  "Version": "0.1.5",
   "LoadPriority": 10,
   "Description": "Skulltown native conversion preview. AI navigation and source gameplay systems are incomplete.",
   "Scripts": [

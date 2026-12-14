@@ -6,12 +6,13 @@ import shutil
 import struct
 import subprocess
 import sys
+from local_paths import path as local_path
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 VERSION = '0.3.1'
-GAME = Path('D:/Games/R5Reloaded/R5R Library/LIVE')
-RETAIL = Path('D:/Games/ApexToTitanfallWork/apex-current')
+GAME = local_path('R5R_LIBRARY') / 'LIVE'
+RETAIL = local_path('APEX_WORK_ROOT') / 'apex-current'
 WORK = Path(os.environ.get('APEX_PORT_WORK', str(ROOT / 'output/new-arena-ports'))).resolve()
 CONFIG = {
     'overflow': dict(name='Overflow', source='mp_rr_aqueduct', target='mp_overflow',

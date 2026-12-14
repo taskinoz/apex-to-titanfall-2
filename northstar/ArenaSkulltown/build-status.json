@@ -1,163 +1,130 @@
 {
   "source_map": "mp_rr_freedm_skulltown",
   "map": "mp_skulltown",
-  "version": "0.1.2",
-  "render_triangles": 990000,
-  "render_repair": {
-    "world_meshes": 3181
-  },
-  "geometry": [
-    [
-      -22000.0,
-      -22000.0,
-      -22000.0
-    ],
-    [
-      22000.0,
-      22000.0,
-      22000.0
-    ]
-  ],
-  "draw_budget": {
-    "path": "D:\\Games\\ApexToTitanfallWork\\new-arena-ports\\skulltown\\mp_skulltown.bsp",
-    "meshes": 3181,
-    "real_triangles": 990000,
-    "native_padded_indices": 2974614,
-    "world_index_capacity": 3145728,
-    "all_meshes_fit_simultaneously": true,
-    "maximum_all_visible_mesh_prefix": 3181,
-    "prefix_indices": 2974614,
-    "first_mesh_excluded_when_all_visible": null,
-    "mesh_partitions": [
-      3175,
-      3175,
-      3181
-    ],
-    "static_batch_runs": 284,
-    "unique_static_draw_keys": 284,
-    "world_batch_capacity": 2048,
-    "static_batches_fit_simultaneously": true,
-    "first_mesh_excluded_by_static_batch_limit": null,
-    "dynamic_light_masks_can_split_static_batches": true,
-    "native_batch_limit_instruction": "engine.dll+0xb7304",
-    "native_batch_limit_exit": "engine.dll+0xb74c9",
-    "limitation": "This audits a native world-rendering capacity. It does not prove which meshes the running client marks visible or account for earlier index-buffer use in the frame. Static models use a different rendering path."
-  },
-  "build": {
-    "original_bytes": 1188643612,
-    "compact_bytes": 802126376,
-    "non_game_lumps_byte_identical": false,
-    "unchanged_lumps_byte_verified": true,
-    "replaced_lumps": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      14,
-      24,
-      30,
-      43,
-      44,
-      54,
-      66,
-      68,
-      69,
-      71,
-      72,
-      73,
-      74,
-      75,
-      76,
-      77,
-      79,
-      80,
-      81,
-      82,
-      83,
-      85,
-      86,
-      87,
-      88,
-      89,
-      90,
-      91,
-      92,
-      93,
-      94,
-      95,
-      96,
-      97,
-      98,
-      99,
-      100,
-      101,
-      102,
-      103,
-      104,
-      105,
-      106,
-      107,
-      108,
-      109,
-      110,
-      111,
-      112,
-      113,
-      114,
-      115,
-      116,
-      117,
-      118,
-      119,
-      120,
-      121,
-      122,
-      123,
-      124,
-      126,
-      127
-    ],
-    "game_lump_offsets_relocated": true,
-    "checks": {
-      "version": 37,
-      "bytes": 802126376,
-      "nonempty_lumps": 46,
-      "collision_geosets": 479,
-      "structural_checks_passed": true,
-      "in_game_verified": false,
-      "native_triangle_pair_validation": null
-    }
-  },
-  "source_props": 8713,
-  "missing_props": 16036,
-  "client_verified": true,
-  "lighting": "Coarse source-scene bake pending",
-  "collision": {
-    "world_triangles": 165229,
-    "removed_obsolete_clip_triangles": {},
-    "brushes": 339,
-    "triangle_headers": 28819,
-    "triangles": 4353199,
-    "owners": null,
-    "missing": null
-  },
-  "streaming_sidecar": {
-    "version": "8.0",
-    "materials": 209,
-    "columns": 1600,
-    "bytes": 103615,
-    "native_parser_round_trip": true,
-    "material_guids_verified": true,
-    "coverage": "Native empty columns for resident textures",
-    "client_load_verified": false,
-    "limitation": "No spatial mip coverage or starpak-backed texture streaming yet."
-  },
+  "version": "0.1.5",
   "candidate": true,
-  "release_ready": true,
-  "bsp_sha256": "29318e38daf9f46b48ca05b347b2970d21cb6630070c9b059c4baa2326ad1623",
-  "native_validation": "docs/candidates/arenaskulltown/port-0.1.2/validation.json"
+  "bsp_sha256": "d5907183140d6ced528997d5fe23c27ca410f6fa1314eca98b31db5ab2e941ca",
+  "bsp_bytes": 753941560,
+  "render_triangles": 990000,
+  "world_meshes": 3181,
+  "native_static_props": 16034,
+  "character_probes": 3025,
+  "visibility_cells": 1,
+  "portals": 0,
+  "alpha_shadow_vertices": 0,
+  "lighting": "Sky visibility and two diffuse bounces added over the 0.1.4 floor",
+  "limitations": [
+    "Skyline is a static cube projection; the Apex shader is view dependent",
+    "Bounce ignores cutout transparency and uses average albedos",
+    "Dark contact blotches remain on some rocks",
+    "A thin unlit rail is visible in the two north corners",
+    "No spatial mip streaming",
+    "Source gameplay and AI navigation incomplete"
+  ],
+  "validation": {
+    "date": "2026-11-29",
+    "scope": "Single-client PS load and fixed-camera captures of water, skyline ring, streets and spawn",
+    "mrvn_commit": "2aa944d",
+    "record_issues": 0,
+    "record_warnings": 0,
+    "script_errors": 0,
+    "native_crashes": 0,
+    "historical_spawn_validation": "docs/candidates/arenaskulltown/port-0.1.2/validation.json",
+    "report": "docs/candidates/skulltown-flowstate-review-2026-11-29.md"
+  },
+  "level_pack_sha256": "f6178b322fbd121192ea6451f1c45c14d891de33890763136aa80c97c57b9584",
+  "level_pack_bytes": 810838724,
+  "repairs": {
+    "pool": {
+      "old": 1106,
+      "new": 3174
+    },
+    "world": {
+      "freedm_cubemap_skulltown": 2276,
+      "ascent_test_colors_01": 5182,
+      "0xcc8b317c2431d": 3032,
+      "0x420811c163146": 3360,
+      "seam_triangles": 54
+    },
+    "skyline": {
+      "placements": 53,
+      "triangles": 3902
+    },
+    "lighting": {
+      "receiver_charts": 990000,
+      "texels_brightened": 15824640,
+      "probes": 3025,
+      "sky": [
+        0.44,
+        0.53,
+        0.66
+      ],
+      "sun": [
+        2.75,
+        2.34,
+        1.9
+      ],
+      "fill": [
+        0.13,
+        0.13,
+        0.13
+      ],
+      "texel_light_percentiles": [
+        [
+          0.133,
+          0.132,
+          0.132
+        ],
+        [
+          0.145,
+          0.143,
+          0.142
+        ],
+        [
+          0.166,
+          0.165,
+          0.165
+        ],
+        [
+          0.216,
+          0.215,
+          0.22
+        ],
+        [
+          0.442,
+          0.462,
+          0.514
+        ]
+      ],
+      "probe_light_percentiles": [
+        [
+          0.172,
+          0.168,
+          0.164
+        ],
+        [
+          0.212,
+          0.214,
+          0.222
+        ],
+        [
+          0.32,
+          0.338,
+          0.369
+        ],
+        [
+          0.403,
+          0.418,
+          0.462
+        ],
+        [
+          0.507,
+          0.492,
+          0.513
+        ]
+      ],
+      "method": "Sky visibility and two diffuse bounces, 40 cosine rays per texel, 320 rays per probe",
+      "limitations": "Average material albedos, opaque cutouts, props bounce a constant; the existing flat floor is retained underneath"
+    }
+  }
 }
