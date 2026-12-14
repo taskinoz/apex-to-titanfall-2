@@ -70,7 +70,7 @@ class PackagingTests(unittest.TestCase):
     def test_selection_adds_ui_and_deduplicates(self):
         selected = ci.select(ci.catalog(), 'ArenaOverflow')
         self.assertEqual([p['mod'] for p in selected], ['ApexMaps.UI', 'ArenaOverflow'])
-        self.assertEqual(len(ci.select(ci.catalog(), 'current')), 8)
+        self.assertEqual(len(ci.select(ci.catalog(), 'current')), 9)
         with self.assertRaises(ValueError):
             ci.select(ci.catalog(), 'unreviewed-new-release')
 
@@ -169,3 +169,4 @@ class PackagingTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

@@ -3,11 +3,11 @@
     "mod": "ApexMaps.UI",
     "name": "ApexMaps_UI",
     "title": "Apex Maps UI",
-    "version": "0.2.1",
-    "tag": "anniversary-2026-rc1",
-    "asset": "ApexMaps.UI-0.2.1-Anniversary2026-RC1-Northstar.zip",
-    "bytes": 25421884,
-    "sha256": "2d486912a023f19c5c3326970901f4a005a927ff4a03a4a35984d5b39552d43c",
+    "version": "0.3.0",
+    "tag": "skulltown-0.1.5",
+    "asset": "ApexMaps.UI-0.3.0-Northstar.zip",
+    "bytes": 27346136,
+    "sha256": "fecb6b5cc414f9d194422f36d65456761180e74803937eab40af9f8f08693534",
     "description": "Shared loading artwork and minimaps required by the Apex map ports for Northstar."
   },
   {
@@ -86,5 +86,17 @@
     "bytes": 716742822,
     "sha256": "4307924be45d82308a596bbde9bcda5f0c0923ab0c71683ab0acde3ef4c7224b",
     "description": "Thunderdome from Apex Legends, converted for Titanfall 2 Northstar. Preview build; see README for supported modes and known limitations."
+  },
+  {
+    "mod": "ArenaSkulltown",
+    "name": "Skulltown",
+    "title": "Skulltown",
+    "version": "0.1.5",
+    "tag": "skulltown-0.1.5",
+    "asset": "ArenaSkulltown-0.1.5-Northstar-preview.zip",
+    "bytes": 558321273,
+    "sha256": "956856301b68f5f022d64898d4f4d5a2e88b6144d948947dc3548972cbff9215",
+    "ui_version": "0.3.0",
+    "description": "Skulltown from Apex Legends for Titanfall 2 Northstar. Preview with updated water, skyline, and baked lighting."
   }
 ]

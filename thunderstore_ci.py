@@ -86,7 +86,8 @@ def build(package, source, out, namespace='taskinoz'):
     raw = icon.read_bytes()
     if raw[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II', raw[16:24]) != (256, 256):
         raise ValueError('Expected 256x256 PNG icon')
-    dependencies = [] if mod == UI else [f'{namespace}-ApexMaps_UI-0.2.1']
+    ui_version = package.get('ui_version', '0.2.1')
+    dependencies = [] if mod == UI else [f'{namespace}-ApexMaps_UI-{ui_version}']
     manifest = dict(name=name, version_number=version, website_url=WEBSITE,
                     description=package['description'], dependencies=dependencies)
     if len(manifest['description']) > 250:
@@ -142,7 +143,8 @@ def build(package, source, out, namespace='taskinoz'):
 
 def write_config(package, folder, namespace):
     name, version = package['name'], package['version']
-    dependencies = [] if package['mod'] == UI else [f'{namespace}-ApexMaps_UI-0.2.1']
+    ui_version = package.get('ui_version', '0.2.1')
+    dependencies = [] if package['mod'] == UI else [f'{namespace}-ApexMaps_UI-{ui_version}']
     quoted = json.dumps
     config = ('[config]\nschemaVersion = "0.0.1"\n[package]\n'
               + '\n'.join(f'{key} = {quoted(value)}' for key, value in {
