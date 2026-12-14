@@ -41,6 +41,8 @@ python apply_port_bounce.py BASE.bsp CANDIDATE.bsp SCENE_DIR TERMS.bin --sky R G
 
 Stage the full package and put the candidate BSP in its existing `mod/maps` slot with the original map filename. Compare the same covered route and a sunlit reference before choosing the final light values.
 
+If a newer BSP has retired or reused old charts, pass `--receiver-scene` with the original bake's `scene.json`. Verify that ledger against the bake job geometry and verify the current probe indices against `probe-positions.bin` before applying it. The applicator skips old charts whose current triangle or lightmap UVs differ. Geometry added since the original bake needs a fresh bake for its own indirect lighting and shadow contribution.
+
 ## Prioritize the existing ports
 
 | Port | First experiment |
