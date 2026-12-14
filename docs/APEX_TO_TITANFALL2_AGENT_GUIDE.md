@@ -33,6 +33,14 @@ Write down hashes for source archives and the target baseline. Inventory the ser
 
 Skulltown 0.1.5 is the concrete example for the pool, skyline and per-texel/probe bounce. Its [follow-up build and repair sources](https://github.com/taskinoz/apex-to-titanfall-2/tree/518dbc5960c6ee033818029682c616703cf92668) document the recovered RePak project and bounce terms. Its skyline is a fixed approximation of the source projection, and its bounce still treats cutouts as opaque. The material and draw fixes can be adapted directly where the same failure is measured. Do not copy Skulltown's colour, intensity or UV constants as defaults for other maps.
 
+For a port with the same 4×4 receiver layout, use `apply_port_bounce.py` to apply the C++ baker's two RGB terms to a fresh BSP. Use the original world-only receiver jobs and append static props only to the triangles and caster mask. Pass the native probe positions in their existing order. Confirm the transferred bake belongs to the candidate BSP before applying the terms. Matching counts alone cannot establish receiver or probe ordering. The applicator validates the chart layout and updates the ambient RGBM layer and probe DC coefficients. It excludes the photographic sky charts and verifies the retained BSP lumps.
+
+```text
+python apply_port_bounce.py BASE.bsp CANDIDATE.bsp SCENE_DIR TERMS.bin --sky R G B --sun R G B
+```
+
+Stage the full package and put the candidate BSP in its existing `mod/maps` slot with the original map filename. Compare the same covered route and a sunlit reference before choosing the final light values.
+
 ## Prioritize the existing ports
 
 | Port | First experiment |
