@@ -17,7 +17,7 @@ installed copies before enabling managed copies of the same mod.
 | Overflow | 0.5.1 |
 | Thermal Station | 0.2.1 |
 | Thunderdome | 0.4.2 |
-| Skulltown | 0.1.2 |
+| Skulltown | 0.1.5 (preview) |
 | ApexMaps.UI | 0.3.0 |
 
 Install **ApexMaps.UI once** plus the maps you want. Close the game and replace

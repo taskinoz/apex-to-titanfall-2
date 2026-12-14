@@ -32,7 +32,7 @@
     "historical_spawn_validation": "docs/candidates/arenaskulltown/port-0.1.2/validation.json",
     "report": "docs/candidates/skulltown-flowstate-review-2026-11-29.md"
   },
-  "level_pack_sha256": "f6178b322fbd121192ea6451f1c45c14d891de33890763136aa80c97c57b9584",
+  "level_pack_sha256": "af9cdc14a223de6fa21203ce80eea6af21f3a5f3e9c765b7d013382cad790e34",
   "level_pack_bytes": 810838724,
   "repairs": {
     "pool": {

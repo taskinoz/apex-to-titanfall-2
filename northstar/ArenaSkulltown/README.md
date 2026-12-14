@@ -18,7 +18,7 @@ map mp_skulltown
 ```
 
 This standalone level pack contains the town, skull and rib bones, dunes and
-cliffs from Apex's November 2026 Skull Town. Version 0.1.4 restored missing sky
+cliffs from Apex's November 2026 Skull Town. Version 0.1.4 restores missing sky
 triangles, renders the bridge deck from below, softens terrain transitions and
 raises the ambient lighting floor. It includes the 0.1.3 material, terrain UV
 and sky-shadow repairs. There are 16,034 native static props and five reflection
@@ -35,8 +35,8 @@ Apex doors, breakable windows and usable ziplines are not converted (ropes are
 visual). AI navigation and multiplayer behavior remain incomplete.
 
 The earlier 0.1.2 PS/FFA report passed all 96 spawn checks. The 0.1.5 preview
-received a fresh single-client PS load and fixed-camera check on 29 November;
-that does not recertify every spawn or multiplayer. Requires ApexMaps.UI 0.3.0.
+loaded cleanly in single-client PS and FFA with fixed-camera checks; that does
+not recertify every spawn or multiplayer. Requires ApexMaps.UI 0.3.0.
 See `docs/candidates/skulltown-flowstate-review-2026-11-29.md` in the source
 repository for the current review.
 

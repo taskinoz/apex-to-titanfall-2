@@ -1,7 +1,7 @@
 # Skulltown / Flowstate and MRVN review, 29 November 2026
 
-**Result: Skulltown 0.1.5 candidate**, installed locally and not released. It
-fixes the three reported differences below. The earlier findings that follow
+**Result: Skulltown 0.1.5**, published as a preview on 14 December 2026. It
+addresses the three reported differences below. The earlier findings that follow
 describe the 0.1.4 package it was built from.
 
 ## 0.1.5 repairs
@@ -15,6 +15,10 @@ describe the 0.1.4 package it was built from.
 Build order: `reconstruct_resident_project.py`, then `bake_port_bounce.cpp`,
 then `build_skulltown_followup.py pack` and `package`. Rebuilding gives an
 identical BSP, and a pack that differs only in its timestamp.
+
+The published files are such a rebuild: the BSP is byte-identical to the one
+loaded on 29 November, and the pack differs from it only in the timestamp. The
+published copy itself was not loaded in game, because EA was signed out.
 
 Checks: MRVN selected-record validation reports zero issues and warnings;
 single-client PS and FFA loads report no script errors or native crashes.
